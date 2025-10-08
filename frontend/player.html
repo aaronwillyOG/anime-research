@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Video Player</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            color: white;
+        }
+        
+        .player-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .video-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        video {
+            max-width: 100%;
+            max-height: 100%;
+            background: #000;
+        }
+        
+        .player-controls {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .research-controls {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            border-top: 2px solid #667eea;
+        }
+        
+        .smart-controls {
+            background: rgba(102, 126, 234, 0.2);
+            padding: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            border-top: 2px solid #48bb78;
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+        
+        .control-label {
+            font-size: 0.9rem;
+            color: #ccc;
+            white-space: nowrap;
+        }
+        
+        select, button {
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            min-width: 120px;
+        }
+        
+        select:hover, button:hover {
+            background: #444;
+        }
+        
+        .research-btn {
+            background: #667eea;
+            border-color: #667eea;
+        }
+        
+        .research-btn:hover {
+            background: #5a6fd8;
+        }
+        
+        .smart-btn {
+            background: #48bb78;
+            border-color: #48bb78;
+        }
+        
+        .smart-btn:hover {
+            background: #38a169;
+        }
+        
+        .warning-banner {
+            background: #ffc107;
+            color: #000;
+            padding: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .research-banner {
+            background: #667eea;
+            color: white;
+            padding: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .smart-banner {
+            background: #48bb78;
+            color: white;
+            padding: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .loading, .error-message {
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.2rem;
+        }
+        
+        .error-message {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid #ff6b6b;
+            border-radius: 8px;
+            margin: 1rem;
+        }
+        
+        .retry-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1rem;
+            font-size: 1rem;
+        }
+        
+        .retry-button:hover {
+            background: #5a6fd8;
+        }
+        
+        .subtitle-indicator {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            text-align: center;
+            max-width: 80%;
+            z-index: 1000;
+        }
+        
+        .subtitle-info {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .debug-info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            max-width: 300px;
+        }
+        
+        .message {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(59, 130, 246, 0.9);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            z-index: 1000;
+            max-width: 80%;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .warning-message {
+            background: rgba(245, 158, 11, 0.9);
+        }
+        
+        .success-message {
+            background: rgba(72, 187, 120, 0.9);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .stream-info {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+
+        /* Enhanced subtitle display */
+        .subtitle-text {
+            font-size: 1.2rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            margin-top: 0.5rem;
+            line-height: 1.4;
+        }
+
+        /* Progress indicators */
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #667eea;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Research analytics panel */
+        .analytics-panel {
+            position: absolute;
+            top: 50px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            max-width: 300px;
+            border: 1px solid #667eea;
+        }
+
+        .analytics-item {
+            margin: 0.5rem 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .analytics-label {
+            color: #ccc;
+        }
+
+        .analytics-value {
+            color: #48bb78;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="warning-banner">
+        <i class="fas fa-exclamation-triangle"></i>
+        RESEARCH MODE - Streaming for anti-piracy analysis only
+    </div>
+    
+    <div class="research-banner hidden" id="researchModeBanner">
+        <i class="fas fa-microscope"></i>
+        RESEARCH STREAM ACTIVE - Enhanced subtitle analysis
+    </div>
+    
+    <div class="smart-banner hidden" id="smartModeBanner">
+        <i class="fas fa-brain"></i>
+        SMART STREAM ACTIVE - Optimal streaming method selected
+    </div>
+    
+    <div class="player-container">
+        <div class="video-wrapper">
+            <video id="videoPlayer" controls autoplay crossorigin="anonymous">
+                Your browser does not support the video tag.
+            </video>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="bufferProgress"></div>
+            </div>
+            
+            <div id="subtitleDisplay" class="subtitle-indicator hidden">
+                <div>Subtitles: <span id="currentSubtitle">None</span></div>
+                <div id="subtitleText" class="subtitle-text"></div>
+            </div>
+            
+            <div id="subtitleInfo" class="subtitle-info hidden">
+                <span id="subtitleStatus">No subtitles loaded</span>
+            </div>
+            
+            <div id="debugInfo" class="debug-info hidden">
+                <div><strong>Stream Debug Info</strong></div>
+                <div>Stream ID: <span id="debugStreamId">N/A</span></div>
+                <div>Subtitles: <span id="debugSubCount">0</span></div>
+                <div>File Type: <span id="debugFileType">Unknown</span></div>
+                <div>Mode: <span id="debugMode">Standard</span></div>
+                <div>Method: <span id="debugMethod">WebTorrent</span></div>
+                <div>Buffer: <span id="debugBuffer">0%</span></div>
+            </div>
+
+            <div id="analyticsPanel" class="analytics-panel hidden">
+                <div><strong>Research Analytics</strong></div>
+                <div class="analytics-item">
+                    <span class="analytics-label">Stream Duration:</span>
+                    <span class="analytics-value" id="analyticsDuration">0s</span>
+                </div>
+                <div class="analytics-item">
+                    <span class="analytics-label">Interactions:</span>
+                    <span class="analytics-value" id="analyticsInteractions">0</span>
+                </div>
+                <div class="analytics-item">
+                    <span class="analytics-label">Track Changes:</span>
+                    <span class="analytics-value" id="analyticsTrackChanges">0</span>
+                </div>
+                <div class="analytics-item">
+                    <span class="analytics-label">Subtitle Tracks:</span>
+                    <span class="analytics-value" id="analyticsSubtitleTracks">0</span>
+                </div>
+            </div>
+            
+            <div id="loadingMessage" class="loading">
+                <i class="fas fa-spinner fa-spin"></i><br>
+                Loading torrent stream... This may take a moment.
+                <div id="loadingDetails" style="font-size: 0.9rem; margin-top: 1rem;"></div>
+            </div>
+            
+            <div id="errorMessage" class="error-message hidden">
+                <i class="fas fa-exclamation-circle"></i><br>
+                <span id="errorText">Stream failed to load</span><br>
+                <button class="retry-button" onclick="retryStream()">Retry Streaming</button>
+                <button class="retry-button" onclick="fallbackToStandard()" style="background: #ed8936; margin-left: 0.5rem;">
+                    Use Standard Stream
+                </button>
+            </div>
+        </div>
+        
+        <!-- Smart Streaming Controls -->
+        <div class="smart-controls">
+            <div class="control-group">
+                <span class="control-label">Smart Stream:</span>
+                <button id="smartStreamBtn" class="smart-btn">
+                    <i class="fas fa-brain"></i> Start Smart Stream
+                </button>
+            </div>
+            
+            <div class="control-group">
+                <span class="control-label">Stream Method:</span>
+                <select id="streamMethodSelect">
+                    <option value="auto">Auto (Recommended)</option>
+                    <option value="webtorrent">WebTorrent (Simple)</option>
+                    <option value="media_server">Media Server (MKV)</option>
+                    <option value="research">Research Mode</option>
+                </select>
+            </div>
+            
+            <div id="streamInfo" class="stream-info hidden">
+                <span id="currentMethod">Method: Auto</span>
+                <div id="streamDetails" style="font-size: 0.7rem; margin-top: 0.2rem;"></div>
+            </div>
+
+            <button id="analyticsToggle" class="research-btn">
+                <i class="fas fa-chart-bar"></i> Analytics
+            </button>
+        </div>
+        
+        <!-- Standard Player Controls -->
+        <div class="player-controls">
+            <div class="control-group">
+                <span class="control-label">Subtitles:</span>
+                <select id="subtitleSelect">
+                    <option value="none">None</option>
+                    <option value="load">Load Subtitles...</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <span class="control-label">Playback Speed:</span>
+                <select id="playbackSpeed">
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2x</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <span class="control-label">Volume:</span>
+                <input type="range" id="volumeControl" min="0" max="1" step="0.1" value="1" style="width: 80px;">
+            </div>
+            
+            <button id="debugBtn">
+                <i class="fas fa-bug"></i> Debug
+            </button>
+            
+            <button id="fullscreenBtn">
+                <i class="fas fa-expand"></i> Fullscreen
+            </button>
+        </div>
+        
+        <!-- Research Controls -->
+        <div class="research-controls">
+            <div class="control-group">
+                <span class="control-label">Research Mode:</span>
+                <button id="researchStreamBtn" class="research-btn">
+                    <i class="fas fa-microscope"></i> Start Research Stream
+                </button>
+            </div>
+            
+            <div class="control-group">
+                <span class="control-label">Subtitle Track:</span>
+                <select id="researchSubtitleSelect">
+                    <option value="0">Track 1 (English)</option>
+                    <option value="1">Track 2 (Japanese)</option>
+                </select>
+                <button id="applySubtitleTrack" class="research-btn" style="padding: 0.3rem 0.5rem;">
+                    Apply
+                </button>
+            </div>
+            
+            <div class="control-group">
+                <span class="control-label">Audio Track:</span>
+                <select id="researchAudioSelect">
+                    <option value="0">Track 1 (Japanese)</option>
+                    <option value="1">Track 2 (English)</option>
+                </select>
+                <button id="applyAudioTrack" class="research-btn" style="padding: 0.3rem 0.5rem;">
+                    Apply
+                </button>
+            </div>
+
+            <div class="control-group">
+                <span class="control-label">Research Actions:</span>
+                <button id="logInteractionBtn" class="research-btn" style="padding: 0.3rem 0.5rem;">
+                    <i class="fas fa-record"></i> Log
+                </button>
+                <button id="getResearchDataBtn" class="research-btn" style="padding: 0.3rem 0.5rem;">
+                    <i class="fas fa-download"></i> Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced Research Player with fixed subtitle handling
+        class ResearchPlayer {
+            constructor() {
+                this.video = document.getElementById('videoPlayer');
+                this.loadingMessage = document.getElementById('loadingMessage');
+                this.loadingDetails = document.getElementById('loadingDetails');
+                this.errorMessage = document.getElementById('errorMessage');
+                this.errorText = document.getElementById('errorText');
+                this.subtitleSelect = document.getElementById('subtitleSelect');
+                this.subtitleDisplay = document.getElementById('subtitleDisplay');
+                this.currentSubtitle = document.getElementById('currentSubtitle');
+                this.subtitleText = document.getElementById('subtitleText');
+                this.subtitleInfo = document.getElementById('subtitleInfo');
+                this.subtitleStatus = document.getElementById('subtitleStatus');
+                this.researchStreamBtn = document.getElementById('researchStreamBtn');
+                this.researchSubtitleSelect = document.getElementById('researchSubtitleSelect');
+                this.researchAudioSelect = document.getElementById('researchAudioSelect');
+                this.applySubtitleTrack = document.getElementById('applySubtitleTrack');
+                this.applyAudioTrack = document.getElementById('applyAudioTrack');
+                this.researchModeBanner = document.getElementById('researchModeBanner');
+                this.smartStreamBtn = document.getElementById('smartStreamBtn');
+                this.streamMethodSelect = document.getElementById('streamMethodSelect');
+                this.smartModeBanner = document.getElementById('smartModeBanner');
+                this.debugBtn = document.getElementById('debugBtn');
+                this.fullscreenBtn = document.getElementById('fullscreenBtn');
+                this.debugInfo = document.getElementById('debugInfo');
+                this.streamInfo = document.getElementById('streamInfo');
+                this.currentMethod = document.getElementById('currentMethod');
+                this.streamDetails = document.getElementById('streamDetails');
+                this.bufferProgress = document.getElementById('bufferProgress');
+                this.volumeControl = document.getElementById('volumeControl');
+                this.analyticsToggle = document.getElementById('analyticsToggle');
+                this.analyticsPanel = document.getElementById('analyticsPanel');
+                this.logInteractionBtn = document.getElementById('logInteractionBtn');
+                this.getResearchDataBtn = document.getElementById('getResearchDataBtn');
+                
+                this.currentMagnet = null;
+                this.currentFileIndex = 0;
+                this.currentResearchStream = null;
+                this.currentSmartStream = null;
+                this.researchMode = false;
+                this.smartMode = false;
+                this.availableSubtitles = [];
+                this.currentStreamId = null;
+                this.streamMethod = 'webtorrent';
+                this.researchData = {};
+                this.interactionCount = 0;
+                this.trackChangeCount = 0;
+                this.streamStartTime = null;
+                
+                this.init();
+            }
+
+            init() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const streamUrl = urlParams.get('streamUrl');
+                this.currentMagnet = urlParams.get('magnet');
+                const title = urlParams.get('title');
+                this.currentFileIndex = parseInt(urlParams.get('fileIndex')) || 0;
+
+                console.log('🎬 Player initialized with:', {
+                    streamUrl,
+                    hasMagnet: !!this.currentMagnet,
+                    fileIndex: this.currentFileIndex,
+                    title: title
+                });
+
+                if (streamUrl && this.video) {
+                    document.title = `${title || 'Research Stream'} - Anti-Piracy Analysis`;
+                    const fullStreamUrl = `http://localhost:3000${streamUrl}`;
+                    this.video.src = fullStreamUrl;
+                    
+                    // Extract stream ID for debugging
+                    const streamIdMatch = streamUrl.match(/\/api\/stream\/([^\/]+)/);
+                    if (streamIdMatch) {
+                        this.currentStreamId = streamIdMatch[1];
+                        this.updateDebugInfo();
+                    }
+                    
+                    this.setupVideoEvents();
+                    this.setupResearchEvents();
+                    this.setupSmartEvents();
+                    this.setupControlEvents();
+                    this.setupAnalytics();
+                    
+                    // Load stream info to get subtitle data
+                    this.loadStreamInfo();
+                    
+                    if (this.currentMagnet) {
+                        console.log('✅ Magnet link available for research:', this.currentMagnet.substring(0, 100) + '...');
+                        this.showMessage('Magnet link loaded - Research features available', 'success');
+                    } else {
+                        console.log('⚠️ No magnet link available for research');
+                        this.showMessage('Limited mode - No magnet link for research features', 'warning');
+                    }
+                } else {
+                    this.showError('No stream URL provided. Please go back and select a torrent.');
+                }
+            }
+
+            // FIXED: Enhanced smart streaming with better error handling
+            async startSmartStream() {
+                if (!this.currentMagnet) {
+                    this.showError('No magnet link available for smart streaming');
+                    return;
+                }
+                
+                try {
+                    this.showLoading('Starting smart stream analysis...');
+                    this.loadingDetails.textContent = 'Analyzing file type and selecting optimal streaming method...';
+                    
+                    const method = this.streamMethodSelect.value;
+                    let endpoint = '/api/stream/smart';
+                    let payload = {
+                        magnet: this.currentMagnet,
+                        fileIndex: this.currentFileIndex || 0
+                    };
+
+                    // Use specific endpoint if method is selected
+                    if (method === 'research') {
+                        endpoint = '/api/research/stream';
+                        payload = {
+                            ...payload,
+                            subtitleTrack: 0,
+                            audioTrack: 0,
+                            researchOptions: {
+                                trackUserInteractions: true,
+                                collectAnalytics: true
+                            }
+                        };
+                    } else if (method !== 'auto') {
+                        payload.preferredMethod = method;
+                    }
+
+                    const response = await fetch(`http://localhost:3000${endpoint}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        console.log('🎯 Smart Stream Result:', data);
+                        
+                        this.video.src = `http://localhost:3000${data.streamUrl}`;
+                        this.video.load();
+                        
+                        this.smartMode = true;
+                        this.currentSmartStream = data.streamId || data.research?.streamId;
+                        this.smartModeBanner.classList.remove('hidden');
+                        this.streamInfo.classList.remove('hidden');
+                        
+                        const methodName = data.method ? data.method.toUpperCase() : 'Research';
+                        this.currentMethod.textContent = `Method: ${methodName}`;
+                        
+                        // Show stream details
+                        if (data.supports) {
+                            const details = [];
+                            if (data.supports.embeddedSubtitles) details.push('Embedded Subtitles');
+                            if (data.supports.multipleAudioTracks) details.push('Multi-Audio');
+                            if (data.supports.transcoding) details.push('Transcoding');
+                            this.streamDetails.textContent = details.join(', ') || 'Basic streaming';
+                        }
+                        
+                        this.updateDebugInfo({
+                            mode: 'smart',
+                            method: methodName,
+                            streamId: this.currentSmartStream
+                        });
+                        
+                        if (data.method === 'media_server') {
+                            this.showMessage(`🎯 Smart Stream: Using ${data.server} - Full MKV support enabled`, 'success');
+                        } else if (data.method === 'research') {
+                            this.showMessage(`🔬 Research Stream: Enhanced subtitle analysis active`, 'success');
+                            await this.loadResearchStreamInfo();
+                        } else {
+                            this.showMessage(`⚡ Smart Stream: Using ${methodName} - Optimal performance`, 'success');
+                        }
+                        
+                    } else {
+                        throw new Error(data.error || 'Smart stream failed');
+                    }
+                    
+                } catch (error) {
+                    console.error('Smart stream error:', error);
+                    this.showError('Smart stream failed: ' + error.message);
+                    this.loadingDetails.textContent = 'Fallback to standard streaming...';
+                    
+                    // Fallback to standard stream
+                    this.video.src = `http://localhost:3000/api/stream/${this.currentStreamId}`;
+                }
+            }
+
+            // FIXED: Enhanced stream info loading
+            async loadStreamInfo() {
+                if (!this.currentStreamId) return;
+                
+                try {
+                    const response = await fetch(`http://localhost:3000/api/stream/${this.currentStreamId}/info`);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data && data.subtitles) {
+                        this.availableSubtitles = data.subtitles;
+                        this.populateSubtitleOptions();
+                        this.updateSubtitleInfo(`Found ${data.subtitles.length} subtitle sources`);
+                        
+                        // Update analytics
+                        this.updateAnalytics('subtitleTracks', data.subtitles.length);
+                        
+                        // Show debug info about file type
+                        this.updateDebugInfo(data);
+                    }
+                } catch (error) {
+                    console.error('Failed to load stream info:', error);
+                }
+            }
+
+            // FIXED: Enhanced subtitle options population
+            populateSubtitleOptions() {
+                this.subtitleSelect.innerHTML = '<option value="none">None</option>';
+                
+                let supportedCount = 0;
+                this.availableSubtitles.forEach((sub, index) => {
+                    if (sub.supported !== false && sub.url) {
+                        const option = document.createElement('option');
+                        option.value = index;
+                        option.textContent = `${sub.language} (${sub.format})`;
+                        this.subtitleSelect.appendChild(option);
+                        supportedCount++;
+                    }
+                });
+                
+                if (this.availableSubtitles.some(sub => sub.type === 'embedded')) {
+                    const embeddedOption = document.createElement('option');
+                    embeddedOption.value = 'embedded';
+                    option.textContent = `Embedded Subtitles (${supportedCount} tracks - Research Mode Required)`;
+                    embeddedOption.disabled = true;
+                    this.subtitleSelect.appendChild(embeddedOption);
+                }
+
+                if (supportedCount === 0 && this.availableSubtitles.length > 0) {
+                    const noSupportedOption = document.createElement('option');
+                    noSupportedOption.value = 'none';
+                    noSupportedOption.textContent = 'No supported subtitles found';
+                    noSupportedOption.disabled = true;
+                }
+            }
+
+            // FIXED: Enhanced subtitle loading with robust error handling
+            async loadSubtitle(subtitleIndex) {
+                if (subtitleIndex === 'none') {
+                    this.removeSubtitles();
+                    return;
+                }
+                
+                const subtitle = this.availableSubtitles[subtitleIndex];
+                if (!subtitle || !subtitle.url) {
+                    this.showMessage('Subtitle not available or not supported', 'warning');
+                    return;
+                }
+
+                try {
+                    this.showMessage(`Loading ${subtitle.language} subtitles...`, 'info');
+                    
+                    const response = await fetch(`http://localhost:3000${subtitle.url}`);
+                    if (!response.ok) {
+                        // Handle embedded subtitle error
+                        if (response.status === 400) {
+                            const errorData = await response.json();
+                            this.showMessage(`Embedded subtitles: ${errorData.message}`, 'warning');
+                            return;
+                        }
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    const vttContent = await response.text();
+                    
+                    // Validate VTT content
+                    if (!vttContent.trim()) {
+                        throw new Error('Empty subtitle file received');
+                    }
+                    
+                    this.loadSubtitleTrack(vttContent, subtitle);
+                    this.showMessage(`✅ Loaded: ${subtitle.language} subtitles`, 'success');
+                    
+                } catch (error) {
+                    console.error('Subtitle load error:', error);
+                    this.showMessage(`❌ Subtitle failed: ${error.message}`, 'warning');
+                }
+            }
+
+            // FIXED: Robust subtitle track loading
+            loadSubtitleTrack(vttContent, subtitle) {
+                try {
+                    // Remove existing subtitles
+                    this.removeSubtitles();
+                    
+                    // Create blob URL
+                    const blob = new Blob([vttContent], { type: 'text/vtt' });
+                    const subtitleUrl = URL.createObjectURL(blob);
+                    
+                    // Create track element
+                    const track = document.createElement('track');
+                    track.kind = 'subtitles';
+                    track.label = subtitle.language;
+                    track.srclang = this.getLanguageCode(subtitle.language);
+                    track.src = subtitleUrl;
+                    track.default = true;
+                    
+                    this.video.appendChild(track);
+                    
+                    // Enable track after video metadata loads
+                    const enableTrack = () => {
+                        const textTracks = this.video.textTracks;
+                        for (let i = 0; i < textTracks.length; i++) {
+                            const textTrack = textTracks[i];
+                            if (textTrack.kind === 'subtitles' && textTrack.label === subtitle.language) {
+                                textTrack.mode = 'showing';
+                                
+                                // Handle cue changes for custom display
+                                textTrack.addEventListener('cuechange', () => {
+                                    const activeCues = textTrack.activeCues;
+                                    if (activeCues && activeCues.length > 0) {
+                                        this.displaySubtitleText(activeCues[0].text);
+                                    } else {
+                                        this.displaySubtitleText('');
+                                    }
+                                });
+                                break;
+                            }
+                        }
+                    };
+
+                    if (this.video.readyState >= 1) {
+                        enableTrack();
+                    } else {
+                        this.video.addEventListener('loadedmetadata', enableTrack, { once: true });
+                    }
+                    
+                    // Update UI
+                    this.subtitleDisplay.classList.remove('hidden');
+                    this.currentSubtitle.textContent = subtitle.language;
+                    this.updateSubtitleInfo(`Active: ${subtitle.language}`);
+                    
+                } catch (error) {
+                    console.error('Subtitle track error:', error);
+                    this.showMessage('Failed to load subtitle track', 'warning');
+                }
+            }
+
+            displaySubtitleText(text) {
+                if (text && text.trim()) {
+                    this.subtitleText.textContent = text;
+                    this.subtitleText.style.display = 'block';
+                } else {
+                    this.subtitleText.style.display = 'none';
+                }
+            }
+
+            removeSubtitles() {
+                // Remove track elements
+                const tracks = this.video.querySelectorAll('track');
+                tracks.forEach(track => {
+                    URL.revokeObjectURL(track.src); // Clean up blob URLs
+                    track.remove();
+                });
+                
+                // Disable any remaining text tracks
+                const textTracks = this.video.textTracks;
+                for (let i = 0; i < textTracks.length; i++) {
+                    textTracks[i].mode = 'disabled';
+                }
+                
+                // Update UI
+                this.subtitleDisplay.classList.add('hidden');
+                this.subtitleText.style.display = 'none';
+                this.updateSubtitleInfo('Subtitles disabled');
+            }
+
+            // FIXED: Enhanced research stream with comprehensive error handling
+            async startResearchStream() {
+                if (!this.currentMagnet) {
+                    this.showError('No magnet link available for research stream');
+                    return;
+                }
+                
+                try {
+                    this.showLoading('Starting research stream with subtitle extraction...');
+                    this.loadingDetails.textContent = 'Extracting embedded subtitles and analyzing audio tracks...';
+                    
+                    const response = await fetch('http://localhost:3000/api/research/stream', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            magnet: this.currentMagnet,
+                            fileIndex: this.currentFileIndex || 0,
+                            subtitleTrack: parseInt(this.researchSubtitleSelect.value) || 0,
+                            audioTrack: parseInt(this.researchAudioSelect.value) || 0,
+                            researchOptions: {
+                                trackUserInteractions: true,
+                                collectAnalytics: true,
+                                extractSubtitles: true
+                            }
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        console.log('✅ Research stream started:', data);
+                        
+                        // Switch to research stream
+                        this.video.src = `http://localhost:3000${data.streamUrl}`;
+                        this.video.load();
+                        
+                        this.researchMode = true;
+                        this.currentResearchStream = data.research.streamId;
+                        this.researchModeBanner.classList.remove('hidden');
+                        this.streamStartTime = Date.now();
+                        
+                        // Update debug info
+                        this.updateDebugInfo({ 
+                            mode: 'research', 
+                            streamId: this.currentResearchStream,
+                            method: 'Research'
+                        });
+
+                        // Start analytics tracking
+                        this.startAnalyticsTracking();
+                        
+                        // Wait for video to load then get research info
+                        this.video.addEventListener('loadeddata', async () => {
+                            await this.loadResearchStreamInfo();
+                            this.showMessage('🔬 Research Stream Active - Enhanced subtitle analysis enabled', 'success');
+                        }, { once: true });
+                        
+                    } else {
+                        throw new Error(data.error || 'Research stream failed');
+                    }
+                    
+                } catch (error) {
+                    console.error('Research stream error:', error);
+                    this.showError('Research stream failed: ' + error.message);
+                    
+                    // Fallback to standard streaming
+                    this.showMessage('Falling back to standard streaming...', 'warning');
+                    this.video.src = `http://localhost:3000/api/stream/${this.currentStreamId}`;
+                }
+            }
+
+            async loadResearchStreamInfo() {
+                if (!this.currentResearchStream) return;
+                
+                try {
+                    const response = await fetch(`http://localhost:3000/api/research/stream/${this.currentResearchStream}/detailed-info`);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.availableSubtitles = data.availableTracks?.subtitles || [];
+                        this.researchData = data.researchData || {};
+                        this.populateResearchSubtitleOptions();
+                        
+                        console.log(`📊 Loaded ${this.availableSubtitles.length} subtitle tracks from research stream`);
+                        
+                        if (this.availableSubtitles.length > 0) {
+                            this.showMessage(`Research: Found ${this.availableSubtitles.length} subtitle tracks`, 'success');
+                            this.updateAnalytics('subtitleTracks', this.availableSubtitles.length);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Failed to load research stream info:', error);
+                }
+            }
+
+            populateResearchSubtitleOptions() {
+                this.researchSubtitleSelect.innerHTML = '';
+                
+                this.availableSubtitles.forEach((sub, index) => {
+                    const option = document.createElement('option');
+                    option.value = sub.id;
+                    option.textContent = `${sub.language} (${sub.codec}) - Track ${sub.id}`;
+                    this.researchSubtitleSelect.appendChild(option);
+                });
+                
+                if (this.availableSubtitles.length === 0) {
+                    const option = document.createElement('option');
+                    option.value = "0";
+                    option.textContent = "No embedded subtitles found";
+                    this.researchSubtitleSelect.appendChild(option);
+                }
+            }
+
+            // FIXED: Enhanced track changing with feedback
+            async changeResearchTracks(type, value) {
+                if (!this.currentResearchStream) {
+                    this.showMessage('No active research stream', 'warning');
+                    return;
+                }
+
+                const subtitleTrack = type === 'subtitle' ? value : undefined;
+                const audioTrack = type === 'audio' ? value : undefined;
+
+                try {
+                    this.showMessage('Changing tracks...', 'info');
+                    
+                    const response = await fetch(`http://localhost:3000/api/research/stream/${this.currentResearchStream}/tracks`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            subtitleTrack: subtitleTrack,
+                            audioTrack: audioTrack
+                        })
+                    });
+
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.trackChangeCount++;
+                        this.updateAnalytics('trackChanges', this.trackChangeCount);
+                        const message = [];
+                        if (subtitleTrack !== undefined) message.push(`Subtitle ${subtitleTrack}`);
+                        if (audioTrack !== undefined) message.push(`Audio ${audioTrack}`);
+                        this.showMessage(`Tracks updated: ${message.join(', ')}`, 'success');
+                    } else {
+                        throw new Error(result.error);
+                    }
+
+                } catch (error) {
+                    this.showMessage(`Track change failed: ${error.message}`, 'warning');
+                }
+            }
+
+            // FIXED: Enhanced video event handling
+            setupVideoEvents() {
+                this.video.addEventListener('error', (e) => {
+                    console.error('Video error:', e);
+                    this.showError('Video playback failed. The stream may have been interrupted.');
+                });
+
+                this.video.addEventListener('loadstart', () => {
+                    console.log('Starting video load...');
+                    this.hideLoading();
+                });
+
+                this.video.addEventListener('canplay', () => {
+                    console.log('Video can start playing');
+                    this.hideLoading();
+                });
+
+                this.video.addEventListener('stalled', () => {
+                    console.log('Video stalled, buffering...');
+                    this.showLoading('Buffering...');
+                });
+
+                this.video.addEventListener('waiting', () => {
+                    console.log('Video waiting for data...');
+                    this.showLoading('Buffering...');
+                });
+
+                this.video.addEventListener('playing', () => {
+                    console.log('Video playing');
+                    this.hideLoading();
+                });
+
+                this.video.addEventListener('progress', () => {
+                    this.updateBufferProgress();
+                });
+
+                this.video.addEventListener('timeupdate', () => {
+                    this.updateAnalyticsDuration();
+                });
+            }
+
+            updateBufferProgress() {
+                if (this.video.buffered.length > 0) {
+                    const bufferedEnd = this.video.buffered.end(this.video.buffered.length - 1);
+                    const duration = this.video.duration;
+                    if (duration > 0) {
+                        const percent = (bufferedEnd / duration) * 100;
+                        this.bufferProgress.style.width = percent + '%';
+                        document.getElementById('debugBuffer').textContent = Math.round(percent) + '%';
+                    }
+                }
+            }
+
+            // FIXED: Enhanced research events
+            setupResearchEvents() {
+                this.researchStreamBtn.addEventListener('click', () => {
+                    this.startResearchStream();
+                });
+
+                this.applySubtitleTrack.addEventListener('click', () => {
+                    this.changeResearchTracks('subtitle', parseInt(this.researchSubtitleSelect.value));
+                });
+
+                this.applyAudioTrack.addEventListener('click', () => {
+                    this.changeResearchTracks('audio', parseInt(this.researchAudioSelect.value));
+                });
+
+                this.logInteractionBtn.addEventListener('click', () => {
+                    this.logUserInteraction('manual_interaction', { type: 'button_click' });
+                });
+
+                this.getResearchDataBtn.addEventListener('click', () => {
+                    this.getResearchData();
+                });
+            }
+
+            // FIXED: Enhanced smart events
+            setupSmartEvents() {
+                this.smartStreamBtn.addEventListener('click', () => {
+                    this.startSmartStream();
+                });
+
+                this.streamMethodSelect.addEventListener('change', (e) => {
+                    this.streamMethod = e.target.value;
+                    console.log('Stream method changed to:', this.streamMethod);
+                });
+            }
+
+            // FIXED: Enhanced control events
+            setupControlEvents() {
+                // Subtitle selection
+                this.subtitleSelect.addEventListener('change', () => {
+                    this.loadSubtitle(this.subtitleSelect.value);
+                });
+
+                // Playback speed
+                document.getElementById('playbackSpeed').addEventListener('change', (e) => {
+                    this.video.playbackRate = parseFloat(e.target.value);
+                });
+
+                // Volume control
+                this.volumeControl.addEventListener('input', (e) => {
+                    this.video.volume = parseFloat(e.target.value);
+                });
+
+                // Debug toggle
+                this.debugBtn.addEventListener('click', () => {
+                    this.debugInfo.classList.toggle('hidden');
+                });
+
+                // Analytics toggle
+                this.analyticsToggle.addEventListener('click', () => {
+                    this.analyticsPanel.classList.toggle('hidden');
+                });
+
+                // Fullscreen
+                this.fullscreenBtn.addEventListener('click', () => {
+                    if (this.video.requestFullscreen) {
+                        this.video.requestFullscreen();
+                    } else if (this.video.webkitRequestFullscreen) {
+                        this.video.webkitRequestFullscreen();
+                    } else if (this.video.mozRequestFullScreen) {
+                        this.video.mozRequestFullScreen();
+                    }
+                });
+            }
+
+            // FIXED: Analytics system
+            setupAnalytics() {
+                this.analytics = {
+                    duration: 0,
+                    interactions: 0,
+                    trackChanges: 0,
+                    subtitleTracks: 0
+                };
+            }
+
+            startAnalyticsTracking() {
+                this.analyticsInterval = setInterval(() => {
+                    this.updateAnalyticsDuration();
+                }, 1000);
+            }
+
+            updateAnalyticsDuration() {
+                if (this.streamStartTime) {
+                    const duration = Math.floor((Date.now() - this.streamStartTime) / 1000);
+                    this.updateAnalytics('duration', duration);
+                }
+            }
+
+            updateAnalytics(key, value) {
+                this.analytics[key] = value;
+                const element = document.getElementById(`analytics${key.charAt(0).toUpperCase() + key.slice(1)}`);
+                if (element) {
+                    element.textContent = value;
+                }
+            }
+
+            async logUserInteraction(action, data = {}) {
+                if (!this.currentResearchStream) {
+                    this.showMessage('No research stream active', 'warning');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`http://localhost:3000/api/research/interaction/${this.currentResearchStream}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            action,
+                            data: {
+                                ...data,
+                                timestamp: new Date().toISOString(),
+                                videoTime: this.video.currentTime
+                            }
+                        })
+                    });
+
+                    if (response.ok) {
+                        this.interactionCount++;
+                        this.updateAnalytics('interactions', this.interactionCount);
+                        this.showMessage('Interaction logged for research', 'success');
+                    }
+                } catch (error) {
+                    console.error('Failed to log interaction:', error);
+                }
+            }
+
+            async getResearchData() {
+                if (!this.currentResearchStream) {
+                    this.showMessage('No research stream active', 'warning');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`http://localhost:3000/api/research/data/${this.currentResearchStream}`);
+                    const data = await response.json();
+
+                    if (data.success) {
+                        console.log('Research data:', data);
+                        this.showMessage(`Research data loaded: ${data.summary.userInteractions} interactions`, 'success');
+                    }
+                } catch (error) {
+                    console.error('Failed to get research data:', error);
+                    this.showMessage('Failed to load research data', 'warning');
+                }
+            }
+
+            updateDebugInfo(streamInfo = null) {
+                document.getElementById('debugStreamId').textContent = this.currentResearchStream || this.currentSmartStream || this.currentStreamId || 'N/A';
+                document.getElementById('debugSubCount').textContent = this.availableSubtitles.length;
+                document.getElementById('debugFileType').textContent = streamInfo?.isMkv ? 'MKV' : (streamInfo?.fileType || 'Unknown');
+                document.getElementById('debugMode').textContent = this.researchMode ? 'Research' : (this.smartMode ? 'Smart' : 'Standard');
+                document.getElementById('debugMethod').textContent = streamInfo?.method || this.streamMethod;
+            }
+
+            updateSubtitleInfo(message) {
+                this.subtitleInfo.classList.remove('hidden');
+                this.subtitleStatus.textContent = message;
+            }
+
+            getLanguageCode(language) {
+                const codes = {
+                    'english': 'en', 'japanese': 'ja', 'spanish': 'es',
+                    'french': 'fr', 'german': 'de', 'chinese': 'zh',
+                    'korean': 'ko', 'russian': 'ru', 'unknown': 'en'
+                };
+                return codes[language.toLowerCase()] || 'en';
+            }
+
+            showMessage(message, type = 'info') {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${type === 'warning' ? 'warning-message' : type === 'success' ? 'success-message' : ''}`;
+                messageDiv.innerHTML = `<i class="fas fa-${type === 'warning' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'info-circle'}"></i> ${message}`;
+                document.querySelector('.video-wrapper').appendChild(messageDiv);
+                setTimeout(() => messageDiv.remove(), type === 'warning' ? 8000 : 5000);
+            }
+
+            showLoading(message = 'Loading...') {
+                this.loadingMessage.innerHTML = `<i class="fas fa-spinner fa-spin"></i><br>${message}`;
+                this.loadingMessage.classList.remove('hidden');
+                this.errorMessage.classList.add('hidden');
+                this.video.classList.add('hidden');
+            }
+
+            hideLoading() {
+                this.loadingMessage.classList.add('hidden');
+                this.video.classList.remove('hidden');
+                this.loadingDetails.textContent = '';
+            }
+
+            showError(message) {
+                this.errorText.textContent = message;
+                this.errorMessage.classList.remove('hidden');
+                this.loadingMessage.classList.add('hidden');
+                this.video.classList.add('hidden');
+            }
+        }
+
+        // Global functions
+        function retryStream() {
+            window.location.reload();
+        }
+
+        function fallbackToStandard() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const streamUrl = urlParams.get('streamUrl');
+            if (streamUrl) {
+                window.location.href = `player.html?streamUrl=${encodeURIComponent(streamUrl)}`;
+            } else {
+                window.history.back();
+            }
+        }
+
+        // Initialize player when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new ResearchPlayer();
+        });
+    </script>
+</body>
+</html>

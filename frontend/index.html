@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime Research Platform - Anti-Piracy Research</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <h1 class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    Anime Research Platform
+                </h1>
+                <div class="nav-links">
+                    <a href="#home" class="nav-link">Home</a>
+                    <a href="#search" class="nav-link">Search</a>
+                    <a href="#popular" class="nav-link">Popular</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <h1>Anti-Piracy Research Platform</h1>
+                <p class="warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    FOR RESEARCH PURPOSES ONLY - Understanding Piracy Mechanisms
+                </p>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search for anime...">
+                    <button id="searchBtn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="search" class="search-section">
+            <div class="container">
+                <h2>Search Results</h2>
+                <div id="searchResults" class="results-grid"></div>
+                <div id="loading" class="loading hidden">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    Searching torrent sites...
+                </div>
+            </div>
+        </section>
+
+        <section id="popular" class="popular-section">
+            <div class="container">
+                <h2>Popular Anime Research</h2>
+                <div id="popularAnime" class="popular-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>This platform is for authorized anti-piracy research only. All content access is for analysis purposes.</p>
+        </div>
+    </footer>
+
+    <!-- Torrent Info Modal -->
+    <div id="torrentModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Torrent Information</h3>
+            <div id="torrentInfo"></div>
+            <div class="modal-actions">
+                <button id="streamBtn" class="btn-primary">
+                    <i class="fas fa-play"></i> Research Streaming
+                </button>
+                <button id="cancelBtn" class="btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
